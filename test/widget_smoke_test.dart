@@ -14,29 +14,39 @@ void main() {
   testWidgets('boots Vault app, renders 3 seeded appliances, switches tabs', (
     WidgetTester tester,
   ) async {
-    final tempDir = await Directory.systemTemp.createTemp(
-      'warranty_vault_widget_test_',
-    );
-    addTearDown(() async {
-      if (await tempDir.exists()) {
-        await tempDir.delete(recursive: true);
-      }
+    late Directory tempDir;
+    late DatabaseService dbService;
+    late VaultProvider provider;
+
+    await tester.runAsync(() async {
+      tempDir = await Directory.systemTemp.createTemp(
+        'warranty_vault_widget_test_',
+      );
+      final fileStorage = FileStorageService(baseDirectoryOverride: tempDir);
+      dbService = DatabaseService(
+        customDatabasePath: p.join(tempDir.path, 'warranty_vault.db'),
+        databaseFactoryOverride: databaseFactoryFfi,
+      );
+      provider = VaultProvider(
+        databaseService: dbService,
+        fileStorageService: fileStorage,
+        enableNotifications: false,
+      );
+      await provider.initialize();
     });
 
-    final fileStorage = FileStorageService(baseDirectoryOverride: tempDir);
-    final dbService = DatabaseService(
-      customDatabasePath: p.join(tempDir.path, 'warranty_vault.db'),
-      databaseFactoryOverride: databaseFactoryFfi,
-    );
-    final provider = VaultProvider(
-      databaseService: dbService,
-      fileStorageService: fileStorage,
-      enableNotifications: false,
-    );
-    await provider.initialize();
+    addTearDown(() async {
+      await tester.runAsync(() async {
+        await dbService.close();
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+    });
 
     await tester.pumpWidget(SmartHomeWarrantyVaultApp(provider: provider));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // Tab 1: Dashboard shows 3 seeded appliances
     expect(find.text('Warranty Vault Pro'), findsOneWidget);
@@ -46,15 +56,15 @@ void main() {
 
     // Switch to Tab 2: Reminders & Calendar
     await tester.tap(find.text('Reminders'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Reminders & Calendar'), findsOneWidget);
 
     // Switch to Tab 3: Insights & Settings
     await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Insights & Settings'), findsOneWidget);
     expect(find.text('Category Spending Breakdown'), findsOneWidget);
-
-    await dbService.close();
   });
 }

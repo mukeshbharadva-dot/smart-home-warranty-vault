@@ -453,6 +453,14 @@ class ClaimKitPdfService {
     );
   }
 
+  static String _pdfSafe(String text) {
+    return text
+        .replaceAll('₹', 'Rs. ')
+        .replaceAll('•', '-')
+        .replaceAll('·', '|')
+        .replaceAll('—', '-');
+  }
+
   pw.TableRow _specRow(String label, String value) {
     return pw.TableRow(
       children: [
@@ -460,7 +468,7 @@ class ClaimKitPdfService {
           color: PdfColor.fromHex('#F8FAFC'),
           padding: const pw.EdgeInsets.all(7),
           child: pw.Text(
-            label,
+            _pdfSafe(label),
             style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,
               fontSize: 10,
@@ -470,7 +478,10 @@ class ClaimKitPdfService {
         ),
         pw.Padding(
           padding: const pw.EdgeInsets.all(7),
-          child: pw.Text(value, style: const pw.TextStyle(fontSize: 10)),
+          child: pw.Text(
+            _pdfSafe(value),
+            style: const pw.TextStyle(fontSize: 10),
+          ),
         ),
       ],
     );
@@ -480,7 +491,7 @@ class ClaimKitPdfService {
     return pw.Padding(
       padding: const pw.EdgeInsets.all(6),
       child: pw.Text(
-        text.isEmpty ? '—' : text,
+        text.isEmpty ? '-' : _pdfSafe(text),
         style: const pw.TextStyle(fontSize: 9),
       ),
     );

@@ -133,7 +133,7 @@ class FileStorageService {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      documentTitle.toUpperCase(),
+                      _pdfSafe(documentTitle.toUpperCase()),
                       style: pw.TextStyle(
                         color: PdfColors.white,
                         fontSize: 18,
@@ -142,7 +142,7 @@ class FileStorageService {
                     ),
                     pw.SizedBox(height: 4),
                     pw.Text(
-                      vendorName,
+                      _pdfSafe(vendorName),
                       style: const pw.TextStyle(
                         color: PdfColors.white,
                         fontSize: 12,
@@ -185,10 +185,10 @@ class FileStorageService {
                   child: pw.Row(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.Text('•  ', style: const pw.TextStyle(fontSize: 11)),
+                      pw.Text('-  ', style: const pw.TextStyle(fontSize: 11)),
                       pw.Expanded(
                         child: pw.Text(
-                          line,
+                          _pdfSafe(line),
                           style: const pw.TextStyle(fontSize: 11),
                         ),
                       ),
@@ -237,6 +237,14 @@ class FileStorageService {
     return p.posix.join(applianceId, fileName);
   }
 
+  static String _pdfSafe(String text) {
+    return text
+        .replaceAll('₹', 'Rs. ')
+        .replaceAll('•', '-')
+        .replaceAll('·', '|')
+        .replaceAll('—', '-');
+  }
+
   pw.Widget _pdfKeyVal(String label, String value) {
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 4),
@@ -246,7 +254,7 @@ class FileStorageService {
           pw.SizedBox(
             width: 120,
             child: pw.Text(
-              label,
+              _pdfSafe(label),
               style: pw.TextStyle(
                 fontWeight: pw.FontWeight.bold,
                 fontSize: 11,
@@ -255,7 +263,10 @@ class FileStorageService {
             ),
           ),
           pw.Expanded(
-            child: pw.Text(value, style: const pw.TextStyle(fontSize: 11)),
+            child: pw.Text(
+              _pdfSafe(value),
+              style: const pw.TextStyle(fontSize: 11),
+            ),
           ),
         ],
       ),
