@@ -1,0 +1,53 @@
+name: smart_home_warranty_vault
+description: Smart Home & Warranty Vault Pro — Offline-first appliance bill, warranty, AMC, OCR, and service reminder vault.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management & utilities
+  provider: ^6.1.2
+  intl: '>=0.19.0 <0.21.0'
+  uuid: ^4.5.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+
+  # Local SQLite storage & backup archives
+  sqflite: ^2.4.1
+  archive: ^3.6.1
+  encrypt: ^5.0.3
+  crypto: ^3.0.6
+
+  # On-device OCR, camera, gallery & file picking
+  google_mlkit_text_recognition: ^0.14.0
+  image_picker: ^1.1.2
+  file_picker: ^8.1.7
+  permission_handler: ^11.3.1
+
+  # Security & local notifications
+  local_auth: ^2.3.0
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.0
+  flutter_timezone: ^4.1.0
+
+  # Claim Kit PDF, viewer rasterization, sharing, calling & charts
+  pdf: ^3.11.2
+  printing: ^5.13.4
+  url_launcher: ^6.3.1
+  share_plus: ^10.1.4
+  fl_chart: ^0.70.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  sqflite_common_ffi: ^2.3.4
+
+flutter:
+  uses-material-design: true
