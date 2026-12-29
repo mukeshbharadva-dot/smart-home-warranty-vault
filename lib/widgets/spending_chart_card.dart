@@ -53,10 +53,14 @@ class _SpendingChartCardState extends State<SpendingChartCard> {
               children: [
                 Icon(Icons.pie_chart_rounded, color: scheme.primary, size: 20),
                 const SizedBox(width: 8),
-                Text(
-                  'Category Spending Breakdown',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    'Category Spending Breakdown',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
