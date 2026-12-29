@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -35,7 +35,7 @@ jobs:
           RC=$?
           echo "$OUT"
           if [ $RC -ne 0 ]; then
-            echo "$OUT" | grep -E "error|warning|info" | head -n 30 | while IFS= read -r line; do
+            echo "$OUT" | grep -E "error|warning|info" | head -n 10 | while IFS= read -r line; do
               echo "::error::ANALYZE: $line"
             done
             exit $RC
@@ -49,7 +49,7 @@ jobs:
           RC=$?
           echo "$OUT"
           if [ $RC -ne 0 ]; then
-            echo "$OUT" | grep -A 6 -E "EXCEPTION|Expected:|Actual:|Failed assertion|overflowed|══╡" | head -n 30 | while IFS= read -r line; do
+            echo "$OUT" | grep -A 6 -E "EXCEPTION|Expected:|Actual:|Failed assertion|overflowed|══╡" | grep -v "^[[:space:]]*$" | head -n 10 | while IFS= read -r line; do
               echo "::error::TEST: $line"
             done
             exit $RC
@@ -63,7 +63,7 @@ jobs:
           RC=$?
           echo "$OUT"
           if [ $RC -ne 0 ]; then
-            echo "$OUT" | tail -n 35 | while IFS= read -r line; do
+            echo "$OUT" | grep -A 10 -E "\* What went wrong:|Caused by:|e: file://" | grep -v "^[[:space:]]*$" | head -n 10 | while IFS= read -r line; do
               echo "::error::BUILD_APK: $line"
             done
             exit $RC
