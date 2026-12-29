@@ -119,11 +119,17 @@ class ApplianceCard extends StatelessWidget {
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                        Text(
-                          '${AppFormatters.formatDaysDelta(daysLeft)} · ${AppFormatters.formatShortDate(bundle.effectiveExpiryDate)}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            '${AppFormatters.formatDaysDelta(daysLeft)} · ${AppFormatters.formatShortDate(bundle.effectiveExpiryDate)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],

@@ -270,21 +270,25 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
           // Filter Segmented Button
           SegmentedButton<_ReminderFilter>(
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(
                 value: _ReminderFilter.all,
-                label: Text('All'),
-                icon: Icon(Icons.event_note_rounded, size: 17),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text('All')),
+                icon: Icon(Icons.event_note_rounded, size: 16),
               ),
               ButtonSegment(
                 value: _ReminderFilter.warranties,
-                label: Text('Warranties'),
-                icon: Icon(Icons.verified_user_outlined, size: 17),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Warranties'),
+                ),
+                icon: Icon(Icons.verified_user_outlined, size: 16),
               ),
               ButtonSegment(
                 value: _ReminderFilter.service,
-                label: Text('Service'),
-                icon: Icon(Icons.build_outlined, size: 17),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text('Service')),
+                icon: Icon(Icons.build_outlined, size: 16),
               ),
             ],
             selected: {_filter},
