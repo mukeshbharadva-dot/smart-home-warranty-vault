@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:smart_home_warranty_vault/main.dart';
@@ -11,17 +12,20 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   sqfliteFfiInit();
 
-  testWidgets('boots Vault app, renders 3 seeded appliances, switches tabs', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('boots Vault app, renders 3 seeded appliances, switches tabs',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(430, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     late Directory tempDir;
     late DatabaseService dbService;
     late VaultProvider provider;
 
     await tester.runAsync(() async {
-      tempDir = await Directory.systemTemp.createTemp(
-        'warranty_vault_widget_test_',
-      );
+      tempDir =
+          await Directory.systemTemp.createTemp('warranty_vault_widget_test_');
       final fileStorage = FileStorageService(baseDirectoryOverride: tempDir);
       dbService = DatabaseService(
         customDatabasePath: p.join(tempDir.path, 'warranty_vault.db'),
