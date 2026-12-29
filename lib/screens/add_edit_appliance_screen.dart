@@ -501,7 +501,7 @@ class _AddEditApplianceScreenState extends State<AddEditApplianceScreen> {
             ),
 
             const SizedBox(height: 20),
-            _SectionHeading(
+            const _SectionHeading(
               icon: Icons.devices_other_rounded,
               title: 'Core Appliance Details',
             ),
@@ -708,7 +708,7 @@ class _AddEditApplianceScreenState extends State<AddEditApplianceScreen> {
             ),
 
             const SizedBox(height: 20),
-            _SectionHeading(
+            const _SectionHeading(
               icon: Icons.attach_file_rounded,
               title: 'Offline Bill & Warranty Documents',
             ),

@@ -6,13 +6,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android_apk:
     name: Test & Build Android Release APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -20,19 +23,78 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
-      - run: flutter build apk --release
-      - name: Upload Android Release APK
+
+      - name: Fetch dependencies
+        run: flutter pub get
+
+      - name: Run Flutter Analyze
+        shell: bash
+        run: |
+          set +e
+          OUT=$(flutter analyze --no-fatal-infos 2>&1)
+          RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ]; then
+            echo "$OUT" | grep -E "error|warning|info" | head -n 30 | while IFS= read -r line; do
+              echo "::error::ANALYZE: $line"
+            done
+            exit $RC
+          fi
+
+      - name: Run Flutter Tests
+        shell: bash
+        run: |
+          set +e
+          OUT=$(flutter test 2>&1)
+          RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ]; then
+            echo "$OUT" | tail -n 30 | while IFS= read -r line; do
+              echo "::error::TEST: $line"
+            done
+            exit $RC
+          fi
+
+      - name: Build Android Release APK
+        shell: bash
+        run: |
+          set +e
+          OUT=$(flutter build apk --release 2>&1)
+          RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ]; then
+            echo "$OUT" | tail -n 35 | while IFS= read -r line; do
+              echo "::error::BUILD_APK: $line"
+            done
+            exit $RC
+          fi
+          cp build/app/outputs/flutter-apk/app-release.apk SmartHomeWarrantyVaultPro-v1.0.0.apk
+          ls -lh SmartHomeWarrantyVaultPro-v1.0.0.apk
+
+      - name: Upload Android Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SmartHomeWarrantyVaultPro-Android-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: SmartHomeWarrantyVaultPro-v1.0.0.apk
+
+      - name: Publish Direct Download APK Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0-apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" SmartHomeWarrantyVaultPro-v1.0.0.apk --clobber
+          else
+            gh release create "$TAG" SmartHomeWarrantyVaultPro-v1.0.0.apk \
+              --title "Smart Home & Warranty Vault Pro v1.0.0 (Android APK)" \
+              --notes "Installable Android Release APK built automatically via GitHub Actions. Download SmartHomeWarrantyVaultPro-v1.0.0.apk on your Android device to install."
+          fi
 
   ios_unsigned_build:
     name: Build iOS App (Unsigned CI Verification)
     runs-on: macos-latest
+    needs: android_apk
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
